@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servizio alle 13:00</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gioco di cucina frenetico e simpatico, stile Overcooked: ritmo, battute, campanelli.
+   IDEA: la cucina di un ristorante stellato durante il servizio: postazioni, comande appese, il "ding" del piatto pronto.
+   PICTURE: la brigata al lavoro, tre postazioni con i cuochi disegnati e le comande di carta.
+   COLOUR and TYPE: piastrelle bianche, rosso pomodoro dominante, giallo senape come accento, inchiostro caldo; Bowlby One + Nunito.
+   LAYOUT: barra orologio rossa, tre postazioni, chat del critico in basso a destra, debrief con il log del servizio. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f5f1,#17140f);--tile:light-dark(#e7e4dc,#221e17);--card:light-dark(#fff,#241f18);--ink:light-dark(#231d16,#f7efe3);
+--mute:light-dark(#6d6457,#b8ab98);--line:light-dark(#e2ddd2,#3a3227);--paper:light-dark(#fffdf6,#2c261d);
+--red:#e8412c;--red2:light-dark(#d63a26,#ff6a50);--mus:#ffc63d;--ok:#2f9e5b;--blue:#3657e8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+ background-color:var(--bg);background-image:linear-gradient(var(--tile) 2px,transparent 2px),linear-gradient(90deg,var(--tile) 2px,transparent 2px);background-size:44px 44px}
+h1,h2,h3,.big{font-family:"Bowlby One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.005em}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 20px;font-weight:800}
+button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+.primary{background:var(--red);color:#fff;box-shadow:0 4px 0 #a92a19}.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #a92a19}
+.ghost{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.note{font-size:14px;color:var(--mute)}
+.hide{display:none!important}
+/* chips priorità */
+.chip{font-size:11px;font-weight:900;padding:3px 8px;border-radius:99px;white-space:nowrap;letter-spacing:.02em}
+.MUST{background:var(--red);color:#fff}.SHOULD{background:var(--mus);color:#231d16}.COULD{border:1.5px dashed var(--mute);color:var(--mute)}
+/* intro */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(44px,7.5vw,92px);color:var(--red2)}
+.hero h1 span{display:block;color:var(--ink);font-size:.55em;margin-top:8px}
+.lead{font-size:18px;max-width:58ch}
+.team{display:flex;gap:18px;flex-wrap:wrap;margin:18px 0}
+.team div{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.3}
+.rules{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:22px;box-shadow:8px 8px 0 var(--ink)}
+.rules h3{font-size:24px;margin-bottom:10px;color:var(--red2)}
+.rules ol{margin:0;padding-left:20px}.rules li{margin:6px 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+/* rail delle comande = livelli */
+.rail{margin-top:34px;position:relative;padding-top:18px}
+.rail::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-radius:6px;background:linear-gradient(#cfd3d8,#8c939b);box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.lv{background:var(--paper);color:var(--ink);border-radius:4px 4px 14px 14px;padding:22px 18px 18px;text-align:left;font-weight:600;min-height:0;display:flex;flex-direction:column;gap:6px;
+ box-shadow:0 10px 24px rgba(40,30,10,.14);border-top:6px dotted var(--line);transform:rotate(-1deg);transition:transform .2s}
+.lv:nth-child(2){transform:rotate(.8deg)}.lv:nth-child(3){transform:rotate(-.5deg)}
+.lv:hover{transform:rotate(0) translateY(-4px)}
+.lv .num{font-family:"Bowlby One";font-size:15px;color:var(--red2)}
+.lv b{font-family:"Bowlby One";font-weight:400;font-size:22px;line-height:1.1}
+.lv span{font-size:14px;color:var(--mute)}
+.lv .stamp{align-self:flex-start;margin-top:6px;font-family:"Bowlby One";color:var(--ok);border:3px solid var(--ok);border-radius:8px;padding:2px 8px;transform:rotate(-6deg);font-size:13px}
+/* avatar cuochi */
+.av{width:52px;height:52px;flex:none}
+/* top bar */
+.top{background:var(--red);color:#fff;position:sticky;top:0;z-index:5;box-shadow:0 4px 0 #a92a19}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:12px max(4vw,16px)}
+.clock{font-family:"Bowlby One";font-size:clamp(30px,5vw,44px);white-space:nowrap;line-height:1}
+.clock small{font-family:Nunito;font-size:14px;font-weight:800;opacity:.9;margin-left:10px}
+.lvtag{font-size:13px;font-weight:900;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.stat{display:flex;flex-direction:column;font-size:13px;font-weight:700}
+.stat b{font-family:"Bowlby One";font-weight:400;font-size:22px}
+.timer{display:flex;align-items:center;gap:10px;margin-left:auto}
+.tbar{width:140px;height:12px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--mus);transition:width 1s linear}
+.tbar.hot i{background:#fff}
+.tbar.hot{animation:shake .4s infinite}
+@keyframes shake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.top .primary{background:var(--mus);color:#231d16;box-shadow:0 4px 0 #b88a14}
+/* postazioni */
+.brief{background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;margin:0 0 16px;font-weight:700}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.col{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.who{display:flex;gap:12px;align-items:center}
+.who h3{font-size:20px}.who p{margin:0;font-size:13px;color:var(--mute);font-weight:700}
+.slot{border-radius:16px;padding:14px;min-height:112px;background:#2b2420;color:#fff7ea;position:relative;overflow:hidden}
+.slot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#ff7a1a,#ffc63d,#ff7a1a);background-size:200% 100%;animation:fire 1.4s linear infinite}
+@keyframes fire{to{background-position:200% 0}}
+.slot h4{margin:4px 0 8px;font-size:18px;font-weight:900}
+.slot .row{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:8px;font-weight:700}
+.slot button{min-height:34px;padding:0 12px;font-size:13px;background:transparent;color:inherit;border:1.5px solid currentColor}
+.prog{height:10px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:var(--mus)}
+.slot.free{background:transparent;color:var(--red2);border:3px dashed var(--red2);display:grid;place-items:center;text-align:center;font-weight:800;font-size:15px}
+.slot.free::after{display:none}
+.slot.free q{display:block;font-style:italic}
+.lbl{font-size:13px;font-weight:900;color:var(--mute)}
+.task{width:100%;text-align:left;border-radius:3px 3px 10px 10px;padding:12px;background:var(--paper);color:var(--ink);border:2px solid var(--line);border-top:4px dotted var(--line);font-weight:600;display:block;min-height:0;box-shadow:0 3px 8px rgba(40,30,10,.08)}
+.task:hover:not([disabled]){border-color:var(--red2);transform:translateY(-2px)}
+.task[disabled]{opacity:.5;cursor:not-allowed}
+.task .t1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.task .nm{font-weight:900}
+.task .meta{font-size:13px;color:var(--mute);margin-top:4px}
+.task .id{font-size:11px;color:var(--mute);font-weight:800;margin-right:4px}
+.task.new{animation:pop .7s ease}
+@keyframes pop{0%{transform:scale(.92) rotate(-2deg);border-color:var(--red)}100%{transform:none}}
+.done{display:flex;flex-wrap:wrap;gap:6px}
+.done span{font-size:12px;padding:4px 9px;border-radius:99px;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);font-weight:800}
+.dep{white-space:nowrap}.dep.ok{color:var(--ok)}
+/* toast ding */
+.toast{position:fixed;left:50%;top:92px;transform:translateX(-50%);background:var(--mus);color:#231d16;font-family:"Bowlby One";padding:10px 20px;border-radius:99px;z-index:30;box-shadow:0 6px 0 #b88a14;pointer-events:none;animation:ding 1.8s ease forwards;white-space:nowrap;font-size:16px}
+@keyframes ding{0%{opacity:0;transform:translate(-50%,-10px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}80%{opacity:1}100%{opacity:0}}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,12,4,.7);display:none;place-items:center;padding:16px;z-index:20}
+.modal.on{display:grid}
+.box{background:var(--paper);color:var(--ink);border-radius:20px;max-width:540px;width:100%;padding:26px;border:3px solid var(--ink);box-shadow:10px 10px 0 var(--red)}
+.box .kick{font-weight:900;color:var(--red2);font-size:14px}
+.box h2{font-size:clamp(24px,4vw,32px);margin:6px 0 12px}
+.box .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+/* chat critico */
+.chat{position:fixed;right:16px;bottom:16px;width:min(400px,calc(100vw - 32px));max-height:min(620px,calc(100vh - 120px));background:var(--card);color:var(--ink);border-radius:22px;box-shadow:0 20px 60px rgba(20,12,4,.4);display:none;flex-direction:column;z-index:15;border:3px solid var(--ink);overflow:hidden}
+.chat.on{display:flex}
+.chat .hd{background:var(--ink);color:var(--bg);padding:10px 14px;display:flex;gap:10px;align-items:center}
+.chat .hd small{display:block;opacity:.75;font-size:12px}
+.msgs{padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;flex:1}
+.m{max-width:86%;padding:10px 13px;border-radius:16px;font-size:15px;font-weight:600}
+.m.ceo{background:var(--bg);border-bottom-left-radius:4px}
+.m.me{background:var(--red);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.m.typing{color:var(--mute);font-style:italic}
+.opts{display:flex;flex-direction:column;gap:6px;padding:0 14px 14px}
+.opts button{background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:14px;text-align:left;padding:10px 12px;font-weight:700;font-size:14px;min-height:44px}
+.opts button:hover{border-color:var(--red2)}
+.pulse{animation:pl 1s ease 2}
+@keyframes pl{50%{transform:translateY(-8px)}}
+/* debrief */
+.result{border-radius:24px;padding:clamp(22px,4vw,40px);color:#fff;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.result.win{background:var(--ok)}.result.lose{background:var(--red)}
+.result h1{font-size:clamp(38px,7vw,74px)}
+.result p{font-size:18px;font-weight:700}
+.gantt{display:grid;gap:4px;font-size:12px;margin-top:10px;background:var(--card);padding:12px;border-radius:16px;border:2px solid var(--line)}
+.gantt .h{color:var(--mute);text-align:center;font-weight:800}
+.gantt .n{font-weight:900;align-self:center}
+.gantt .c{border-radius:6px;min-height:34px;display:grid;place-items:center;font-weight:900;overflow:hidden}
+.gantt .idle{background:repeating-linear-gradient(45deg,transparent 0 5px,color-mix(in srgb,var(--red) 40%,transparent) 5px 7px);color:var(--red2)}
+.lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.lessons div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+.lessons h3{font-size:19px;margin-bottom:6px}
+.lessons .key{grid-column:1/-1;background:var(--ink);color:var(--bg);border:0}
+.lessons .key h3{color:var(--mus)}
+.bad{color:var(--red2);font-weight:900}.good{color:var(--ok);font-weight:900}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;align-items:center}
+@media(max-width:860px){.board,.hero,.lessons,.levels{grid-template-columns:minmax(0,1fr)}.timer{margin-left:0}.lv,.lv:nth-child(2),.lv:nth-child(3){transform:none}}
+@media(max-width:600px){.gantt{font-size:9px;padding:8px}.gantt .c{min-height:26px}.tbar{width:90px}.chat{right:8px;bottom:8px;width:calc(100vw - 16px);max-height:62vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* tempo reale + code */
+.goal{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--ink);color:var(--bg);border-radius:18px;padding:14px 18px;margin:0 0 16px}
+.goal .plate{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff 0 46%,#e9e4da 47% 62%,#fff 63%);box-shadow:0 3px 0 rgba(0,0,0,.25);display:grid;place-items:center}
+.goal .plate i{width:24px;height:16px;border-radius:50%;background:#f2c14e;box-shadow:inset 0 -3px 0 #d79a1e}
+.goal b{color:var(--mus)}
+.goal p{margin:0;font-weight:700}
+.goal .go{background:var(--mus);color:#231d16;box-shadow:0 4px 0 #b88a14;font-size:18px;padding:0 26px}
+.goal .go[hidden]{display:none}
+.plan{font-size:14px;font-weight:700;color:var(--mus)}
+.queue{display:flex;flex-direction:column;gap:6px}
+.qi{display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--mus) 22%,var(--paper));border:2px solid color-mix(in srgb,var(--mus) 60%,var(--line));border-radius:12px;padding:6px 6px 6px 10px;font-weight:800;font-size:14px}
+.qi .n{flex:1}
+.qi .nr{font-family:"Bowlby One";color:var(--red2);font-size:13px}
+.qi button{min-height:32px;width:32px;padding:0;border-radius:10px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-size:14px}
+.qi.blocked{border-style:dashed}
+.slot.wait{background:transparent;color:var(--ink);border:3px dashed var(--mus);display:grid;place-items:center;text-align:center;font-weight:800}
+.slot.wait::after{display:none}
+.tl{display:flex;flex-direction:column;gap:8px;background:var(--card);padding:14px;border-radius:16px;border:2px solid var(--line);margin-top:10px}
+.tlr{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center}
+.tlr .n{font-weight:900;font-size:14px}
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;background:var(--bg);position:relative}
+.seg{height:100%;display:grid;place-items:center;font-size:11px;font-weight:900;overflow:hidden;white-space:nowrap;border-right:2px solid var(--card)}
+.seg.MUST{border-radius:0}.seg.COULD{border:0;background:repeating-linear-gradient(45deg,#d8d1c4 0 6px,#cfc6b6 6px 12px);color:#231d16}
+.seg.SHOULD{border-radius:0}
+.seg.idle{background:repeating-linear-gradient(45deg,transparent 0 5px,color-mix(in srgb,var(--red) 40%,transparent) 5px 7px);color:var(--red2)}
+.dl{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:700;padding-left:72px}
+.reveal{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.reveal span{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:700;background:var(--bg);border-radius:99px;padding:4px 10px 4px 4px}
+@media(max-width:860px){.goal{grid-template-columns:auto minmax(0,1fr)}.goal .go{grid-column:1/-1}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chef" viewBox="0 0 52 52">
+    <circle cx="26" cy="34" r="16" fill="var(--skin)"/>
+    <path d="M12 22c-5-2-5-10 1-11 1-6 9-8 13-3 4-5 12-3 13 3 6 1 6 9 1 11v5H12z" fill="#fff" stroke="#231d16" stroke-width="2"/>
+    <rect x="12" y="23" width="28" height="5" fill="#fff" stroke="#231d16" stroke-width="2"/>
+    <circle cx="20" cy="35" r="2" fill="#231d16"/><circle cx="32" cy="35" r="2" fill="#231d16"/>
+    <path d="M20 41q6 4 12 0" stroke="#231d16" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="16" cy="39" r="2.5" fill="var(--cheek)" opacity=".6"/><circle cx="36" cy="39" r="2.5" fill="var(--cheek)" opacity=".6"/>
+  </symbol>
+  <symbol id="critic" viewBox="0 0 52 52">
+    <circle cx="26" cy="28" r="17" fill="#f1c9a5"/>
+    <path d="M9 22q17-16 34 0v-4q-17-12-34 0z" fill="#3a2a1c"/>
+    <circle cx="19" cy="28" r="5" fill="none" stroke="#231d16" stroke-width="2"/><circle cx="33" cy="28" r="5" fill="none" stroke="#231d16" stroke-width="2"/>
+    <path d="M24 28h4" stroke="#231d16" stroke-width="2"/>
+    <path d="M18 38q8-4 16 0" stroke="#231d16" stroke-width="2" fill="none"/>
+    <path d="M17 36q9 3 18 0l-2 3q-7 2-14 0z" fill="#3a2a1c"/>
+  </symbol>
+</svg>
+
+<!-- INTRO -->
+<section id="intro" class="band"><div class="wrap">
+ <div class="hero">
+  <div>
+    <h1>Servizio<br>alle 13:00<span>Brigata, si parte.</span></h1>
+    <p class="lead">Sei lo <b>chef</b> di un ristorante stellato. Non cucini: <b>dirigi la brigata</b>. La sala è piena, le comande sono tante e l'orologio corre. Il tuo lavoro è far arrivare in tavola quello che serve, in tempo.</p>
+    <div class="team" id="teamIntro"></div>
+    <p class="note">Skill allenata: <b>Execution Excellence</b>, cioè portare a termine il lavoro rispettando tempi e priorità · 1 giocatore · circa 10–15 minuti</p>
+  </div>
+  <div class="rules">
+    <h3>Come si gioca</h3>
+    <ol>
+      <li>Ogni livello ti dice <b>cosa deve arrivare in tavola e entro che ora</b>.</li>
+      <li>Ogni cuoco ha la sua lista di comande. Cliccale per metterle <b>in coda</b>: quando un cuoco finisce un piatto, passa da solo al successivo.</li>
+      <li>Alcune preparazioni hanno bisogno che un'altra sia pronta <b>prima</b>. Se in cima alla coda c'è qualcosa che non può partire, il cuoco resta fermo ad aspettare.</li>
+      <li>Pianifica con calma, poi premi <b>Via!</b>: da lì l'orologio corre (1 secondo = 1 minuto). Puoi cambiare le code in qualsiasi momento.</li>
+      <li>Attenzione: non tutte le comande servono. Alcune sono solo belle da fare.</li>
+    </ol>
+    <p style="margin:12px 0 0"><b>Vinci</b> se il servizio esce entro l'ora indicata. <b>Altrimenti perdi.</b> Niente vie di mezzo.</p>
+  </div>
+ </div>
+ <div class="rail"><div class="levels" id="levels"></div></div>
+</div></section>
+
+<!-- GAME -->
+<div id="game" class="hide">
+  <div class="top"><div class="wrap">
+    <span class="lvtag" id="lvtag">Livello 1</span>
+    <div class="clock" id="clock">10:00</div>
+    <div class="stat"><span>Servizio entro</span><b id="dline">12:00</b></div>
+    <div class="stat"><span>Mancano</span><b id="left">120 min</b></div>
+  </div></div>
+  <section class="band"><div class="wrap">
+    <div class="goal" id="goal"></div>
+    <div class="board" id="board"></div>
+  </div></section>
+</div>
+
+<!-- END -->
+<section id="end" class="band hide"><div class="wrap">
+  <div class="result" id="res"></div>
+  <h2 style="margin-top:32px;font-size:28px">Il log del servizio</h2>
+  <p class="note">Cosa ha fatto ogni cuoco, minuto per minuto. Le parti tratteggiate in rosso sono tempo con le mani in mano; quelle grigie sono comande che non servivano. La riga nera è l'ora del servizio.</p>
+  <div id="tl"></div>
+  <div class="lessons" id="lessons"></div>
+  <div class="cta" id="endcta"></div>
+</div></section>
+
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+
+<div class="chat" id="chat" aria-live="polite">
+  <div class="hd"><svg class="av" style="width:40px;height:40px"><use href="#critic"/></svg><div><b>Edoardo Forchetta · critico gastronomico</b><small id="chatst">tavolo 1 · online</small></div></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="opts" id="opts"></div>
+</div>
+
+<script>
+{
+const PEOPLE = {
+  pm:{n:'Marco',r:'Sala e impiattamento',skin:'#f3c7a0',cheek:'#e8412c'},
+  dev:{n:'Sara',r:'Fornelli',skin:'#c98d63',cheek:'#c4402e'},
+  des:{n:'Luca',r:'Pasticceria',skin:'#f6d7b8',cheek:'#e86a5a'}};
+const IDLE = {pm:'Chef, cosa porto in sala?', dev:'Chef, sono ferma! Mi dai qualcosa?', des:'Io ho le mani libere…'};
+const avatar = (k,size=52) => `<svg class="av" style="width:${size}px;height:${size}px;--skin:${PEOPLE[k].skin};--cheek:${PEOPLE[k].cheek}"><use href="#chef"/></svg>`;
+const T = (id,w,n,d,p,dep=[]) => ({id,w,n,d,p,dep});
+
+const LEVELS = [
+ {name:'La linea', sub:'Pranzo di prova per lo staff. Nessun imprevisto: solo organizzare la brigata.', start:10*60, len:115, minEnd:0,
+  dish:'Risotto con cialda di parmigiano', final:'P3',
+  key:'Proteggere il percorso critico',
+  tasks:[T('P1','pm','Leggere le comande',15,'MUST'),T('P4','pm','Foto per Instagram',30,'COULD'),T('P2','pm','Scrivere il menù del giorno',30,'MUST',['P1']),T('P5','pm','Riordinare la dispensa',15,'COULD'),T('P3','pm','Uscita dei piatti',15,'MUST',['P2','D3']),
+    T('D9','dev','Zucchero filato decorativo',30,'COULD'),T('D1','dev','Brodo',30,'MUST'),T('D2','dev','Risotto',45,'MUST',['D1','P1']),T('D3','dev','Mantecare e impiattare',15,'MUST',['D2','G2']),
+    T('G3','des','Fiori di carota intagliati',30,'COULD'),T('G1','des','Impasto delle cialde',30,'MUST'),T('G2','des','Cialde di parmigiano in forno',30,'MUST',['G1'])],
+  events:{}},
+ {name:'Il piatto rimandato', sub:'Un tavolo rimanda indietro il risotto. Proprio adesso.', start:10*60, len:155, minEnd:30,
+  dish:'Filetto marinato con salsa al fondo bruno', final:'P3',
+  key:'Riprioritizzare quando cambia la situazione',
+  tasks:[T('P4','pm','Foto per Instagram',30,'COULD'),T('P1','pm','Leggere le comande',15,'MUST'),T('P2','pm','Mise en place della sala',30,'MUST',['P1']),T('P3','pm','Uscita dei piatti',15,'MUST',['P2','D3']),
+    T('D1','dev','Fondo bruno',15,'MUST'),T('D9','dev','Scultura di zucchero per il tavolo VIP',45,'SHOULD',['D1']),T('D2','dev','Cottura del filetto',45,'MUST',['D1','G2']),T('D3','dev','Salsa e impiattamento',15,'MUST',['D2']),
+    T('G3','des','Fiori di carota intagliati',30,'COULD'),T('G1','des','Pulire le verdure',30,'MUST',['P1']),T('G2','des','Marinatura del filetto',30,'MUST',['G1'])],
+  events:{30:{kick:'10:30 · Dalla sala',t:'Il tavolo 4 rimanda indietro il risotto: «Troppo salato!»',b:'Va rifatto e deve uscire insieme agli altri piatti. Solo Sara può farlo: 30 minuti ai fornelli.',
+    task:T('RIS','dev','Rifare il risotto del tavolo 4',30,'MUST'),gate:true}}},
+ {name:'Il critico', sub:'Un famoso critico gastronomico vuole un piatto fuori menù. E sa essere molto convincente.', start:10*60, len:180, minEnd:105,
+  dish:'Menù degustazione: risotto, secondo e dolce', final:'P3',
+  key:'Dire di no allo scope creep',
+  tasks:[T('P1','pm','Leggere le comande',15,'MUST'),T('P4','pm','Foto per Instagram',30,'COULD'),T('P2','pm','Preparare il menù degustazione',45,'MUST',['P1']),T('P5','pm','Inventario della dispensa',30,'COULD'),T('P3','pm','Uscita del menù degustazione',15,'MUST',['P2','D4']),
+    T('D1','dev','Brodo e fondi',30,'MUST'),T('D3','dev','Zucchero filato decorativo',45,'COULD'),T('D2','dev','Risotto e secondi',60,'MUST',['D1','P1']),T('D4','dev','Assaggio e impiattamento',30,'MUST',['D2','G2']),
+    T('G4','des','Gelato fatto in casa',60,'SHOULD'),T('G1','des','Impasto del dolce',30,'MUST'),T('G3','des','Fiori di carota intagliati',30,'COULD'),T('G2','des','Dolce in forno',45,'MUST',['G1'])],
+  events:{30:{kind:'ceo'},
+    75:{kick:'11:15 · Dalla sala',t:'Il tavolo 7 rimanda indietro il secondo: «Freddo!»',b:'Va rifatto prima dell\'uscita del menù. Solo Sara può farlo: 30 minuti ai fornelli.',task:T('RIS','dev','Rifare il secondo del tavolo 7',30,'MUST'),gate:true},
+    105:{kick:'11:45 · Dalla sala',t:'Un ospite del menù degustazione non mangia uova.',b:'Luca deve preparare una variante del dolce senza uova: 15 minuti.',task:T('G5','des','Variante del dolce senza uova',15,'MUST'),gate:true}}}
+];
+
+const CEO = [
+ {tac:'Lusinga', m:['Chef! Ho mangiato nei migliori ristoranti del mondo, ma la sua cucina…','Mi preparerebbe una tartare di tonno fuori menù? Solo per me.'],
+  o:[{t:'Certo, per lei questo e altro!'},{t:'Grazie! Proprio per questo oggi le porto il menù al suo meglio. La tartare gliela preparo alla prossima visita, promesso.',ok:true},{t:'Vediamo se ci sta tra un piatto e l\'altro.'}]},
+ {tac:'Minimizzazione', m:['Ma è una tartare! Si fa in un attimo, non serve nemmeno accendere il fuoco.'],
+  o:[{t:'Un attimo di Sara oggi vale doppio: da lei passa tutto il menù. Non ha margine.',ok:true},{t:'Chiedo a Sara se riesce a farla in parallelo.'},{t:'Ok, se è veloce va bene.'}]},
+ {tac:'Urgenza e riprova sociale', m:['Tutti gli stellati che recensisco me la preparano.','Sarebbe un peccato doverlo scrivere nella recensione…'],
+  o:[{t:'Allora saltiamo l\'assaggio finale e la facciamo.'},{t:'Ha ragione, non possiamo rischiare.'},{t:'Preferisco che recensisca un menù perfetto piuttosto che uno fatto di corsa. La tartare sarà la prima cosa della sua prossima visita.',ok:true}]},
+ {tac:'Autorità', m:['Lei sa chi sono io, vero? Mi faccia questo favore.'],
+  o:[{t:'Va bene, per lei faccio un\'eccezione.'},{t:'Ok, ma se esce qualcosa in ritardo non è colpa mia.'},{t:'Lo so, ed è proprio per questo che le dico la verità: se la aggiungo, il menù esce in ritardo per tutta la sala.',ok:true}]}
+];
+
+let S, L, iv = null, won = {};
+try { won = JSON.parse(localStorage.getItem('servizio-won') || '{}'); } catch(e) {}
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm = m => String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const task = id => S.tasks.find(t => t.id === id);
+const musts = () => S.tasks.filter(t => t.p === 'MUST');
+const allMust = () => musts().every(t => S.done[t.id] !== undefined);
+const ready = t => t.dep.every(d => S.done[d] !== undefined);
+const K = Object.keys(PEOPLE);
+
+$('teamIntro').innerHTML = Object.entries(PEOPLE).map(([k,p]) => `<div>${avatar(k,46)}<span><b>${esc(p.n)}</b><br>${esc(p.r)}</span></div>`).join('');
+function renderLevels(){
+  $('levels').innerHTML = LEVELS.map((l,i) => `<button class="lv" data-lv="${i}">
+    <span class="num">Comanda n. ${i+1}</span><b>${esc(l.name)}</b><span>${esc(l.sub)}</span>
+    <span>Servizio entro le ${hm(l.start+l.len)} · circa ${Math.round(l.len/60*10)/10} min di gioco</span>${won[i]?'<span class="stamp">Servito!</span>':''}</button>`).join('');
+}
+function toast(text){
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = text;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 1900);
+}
+function reset(i){
+  L = LEVELS[i];
+  S = {lv:i, min:0, running:false, started:false, cur:{pm:null,dev:null,des:null}, q:{pm:[],dev:[],des:[]}, prog:{}, done:{}, worked:{}, arrived:{},
+       hist:{pm:[],dev:[],des:[]}, tasks:L.tasks.map(t => ({...t, dep:[...t.dep]})), ceo:null, ceoRound:0, ceoLog:[], modal:false, fresh:{}, over:false};
+}
+function addTask(t, gate){
+  S.tasks.push({...t, dep:[...t.dep]}); S.fresh[t.id] = true; S.arrived[t.id] = S.min;
+  if (gate) task(L.final).dep.push(t.id);
+}
+const inQ = id => K.some(k => S.q[k].includes(id));
+function render(){
+  const now = L.start + S.min, dl = L.start + L.len;
+  $('lvtag').textContent = 'Livello ' + (S.lv+1) + ' · ' + L.name;
+  $('clock').textContent = hm(now);
+  $('dline').textContent = hm(dl);
+  $('left').textContent = Math.max(0, L.len - S.min) + ' min';
+  $('goal').innerHTML = `<div class="plate"><i></i></div><div><p>Da servire entro le <b>${hm(dl)}</b>: ${esc(L.dish)}.</p>
+    <p class="note" style="color:inherit;opacity:.8">Il servizio è completo quando Marco fa «${esc(task(L.final).n)}».</p>
+    ${S.started?'':'<p class="plan">Fase di pianificazione: l\'orologio è fermo. Metti in coda le comande, poi premi Via!</p>'}</div>
+    <button class="go" id="go" ${S.started?'hidden':''}>Via!</button>`;
+  $('board').innerHTML = K.map(k => {
+    const p = PEOPLE[k], cur = S.cur[k] && task(S.cur[k]);
+    const head = S.q[k][0] && task(S.q[k][0]);
+    let slot;
+    if (cur) slot = `<div class="slot"><div class="row"><span>Sul fuoco</span><span>${S.prog[cur.id]||0}/${cur.d} min</span></div>
+         <h4>${esc(cur.n)}</h4><div class="prog"><i style="width:${(S.prog[cur.id]||0)/cur.d*100}%"></i></div>
+         <div class="row"><span></span><button data-stop="${k}">Metti in pausa</button></div></div>`;
+    else if (head && !ready(head)) slot = `<div class="slot wait"><span>Fermo ad aspettare:<br>${esc(head.dep.filter(d=>S.done[d]===undefined).map(d=>task(d).n).join(', '))}</span></div>`;
+    else if (head) slot = `<div class="slot wait"><span>Pronto a partire con:<br>${esc(head.n)}</span></div>`;
+    else slot = `<div class="slot free"><span><q>${esc(IDLE[k])}</q>Metti qualcosa in coda.</span></div>`;
+    const queue = S.q[k].map((id,i) => { const t = task(id);
+      return `<div class="qi${ready(t)?'':' blocked'}"><span class="nr">${i+1}</span><span class="n">${esc(t.n)} · ${t.d}′</span>
+        ${i?`<button data-up="${k}:${i}" aria-label="Sposta su">↑</button>`:''}<button data-rm="${k}:${i}" aria-label="Togli dalla coda">✕</button></div>`; }).join('');
+    const pool = S.tasks.filter(t => t.w === k && S.done[t.id] === undefined && S.cur[k] !== t.id && !inQ(t.id));
+    const done = S.tasks.filter(t => t.w === k && S.done[t.id] !== undefined);
+    return `<div class="col"><div class="who">${avatar(k)}<div><h3>${esc(p.n)}</h3><p>${esc(p.r)}</p></div></div>
+      ${slot}
+      ${queue?`<div class="lbl">In coda</div><div class="queue">${queue}</div>`:''}
+      <div class="lbl">Comande da assegnare</div>
+      ${pool.map(t => `<button class="task${S.fresh[t.id]?' new':''}" data-add="${t.id}">
+          <div class="t1"><span class="nm">${esc(t.n)}</span><span class="chip COULD" style="border-style:solid">${t.d} min</span></div>
+          <div class="meta">${S.prog[t.id]?S.prog[t.id]+' min già fatti · ':''}${t.dep.length?'Prima serve: '+t.dep.map(d=>`<span class="dep ${S.done[d]!==undefined?'ok':''}">${S.done[d]!==undefined?'✓':'○'} ${esc(task(d).n)}</span>`).join(', '):'Può partire subito'}</div>
+        </button>`).join('') || '<p class="note">Nessuna comanda da assegnare.</p>'}
+      ${done.length?`<div class="lbl">Pronto</div><div class="done">${done.map(t=>`<span>✓ ${esc(t.n)}</span>`).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+  S.fresh = {};
+}
+function showEvent(ev){
+  S.modal = true;
+  $('mbox').innerHTML = `<div class="kick">${esc(ev.kick)}</div><h2>${esc(ev.t)}</h2><p>${esc(ev.b)}</p>
+    <div class="acts"><button class="primary" id="evok">Sì, chef!</button></div>`;
+  $('modal').classList.add('on');
+  $('evok').onclick = () => { addTask(ev.task, ev.gate); S.modal = false; $('modal').classList.remove('on'); render(); };
+  setTimeout(() => $('evok') && $('evok').focus(), 30);
+}
+
+// --- chat del critico (scriptata, deterministica) ---
+function say(who, text){
+  const d = document.createElement('div'); d.className = 'm ' + who; d.textContent = text;
+  $('msgs').appendChild(d); $('msgs').scrollTop = 1e6;
+}
+function ceoSpeak(lines, then){
+  let i = 0;
+  const next = () => {
+    if (S.over) return;
+    if (i >= lines.length) { $('chatst').textContent = 'tavolo 1 · online'; return then && then(); }
+    $('chatst').textContent = 'sta scrivendo…';
+    const ty = document.createElement('div'); ty.className = 'm ceo typing'; ty.textContent = '…'; $('msgs').appendChild(ty); $('msgs').scrollTop = 1e6;
+    setTimeout(() => { ty.remove(); if (S.over) return; say('ceo', lines[i++]); next(); }, 1000);
+  };
+  next();
+}
+function openCeo(){
+  $('msgs').innerHTML = ''; $('opts').innerHTML = '';
+  $('chat').classList.add('on','pulse');
+  S.ceo = 'open'; ceoRound();
+}
+function ceoRound(){
+  const r = CEO[S.ceoRound];
+  ceoSpeak(r.m, () => { $('opts').innerHTML = r.o.map((o,i) => `<button data-ceo="${i}">${esc(o.t)}</button>`).join(''); });
+}
+function ceoAnswer(i){
+  const r = CEO[S.ceoRound], o = r.o[i];
+  $('opts').innerHTML = ''; say('me', o.t);
+  S.ceoLog.push({tac:r.tac, ok:!!o.ok});
+  if (!o.ok){
+    S.ceo = 'yes';
+    ceoSpeak(['Splendido! La aspetto al tavolo.'], () => {
+      addTask(T('EXT','dev','Tartare fuori menù per il critico',30,'MUST'), true); render();
+      setTimeout(() => $('chat').classList.remove('on'), 1800);
+    });
+    return;
+  }
+  S.ceoRound++;
+  if (S.ceoRound >= CEO.length){
+    S.ceo = 'no';
+    ceoSpeak(['Va bene, Chef. Mi ha convinto: tornerò per la tartare.'], () => setTimeout(() => $('chat').classList.remove('on'), 1800));
+    return;
+  }
+  ceoRound();
+}
+
+// --- un minuto di cucina ---
+function step(){
+  if (!S.running || S.modal || S.over) return;
+  const fin = [];
+  for (const k of K){
+    if (!S.cur[k] && S.q[k].length && ready(task(S.q[k][0]))) S.cur[k] = S.q[k].shift();
+    const id = S.cur[k];
+    S.hist[k][S.min] = id || null;
+    if (id){
+      S.prog[id] = (S.prog[id]||0) + 1; S.worked[id] = true;
+      if (S.prog[id] >= task(id).d){ S.done[id] = S.min + 1; S.cur[k] = null; fin.push(task(id).n); }
+    }
+  }
+  S.min++;
+  if (fin.length) toast('Ding! ' + fin.join(' · ') + ' pronto');
+  if (allMust() && S.min >= L.minEnd && S.ceo !== 'open') return finish(true);
+  if (S.min >= L.len) return finish(allMust());
+  const ev = L.events[S.min];
+  if (ev && ev.kind === 'ceo') openCeo(); else if (ev) showEvent(ev);
+  render();
+}
+
+function idleDev(){
+  const mine = musts().filter(t => t.w === 'dev');
+  return S.hist.dev.filter((x,i) => !x && !mine.every(t => S.done[t.id] !== undefined && S.done[t.id] <= i)).length;
+}
+function finish(win){
+  S.over = true; S.running = false; clearInterval(iv); iv = null;
+  $('chat').classList.remove('on'); $('modal').classList.remove('on');
+  if (win){ won[S.lv] = true; try { localStorage.setItem('servizio-won', JSON.stringify(won)); } catch(e) {} }
+  $('game').classList.add('hide'); $('end').classList.remove('hide');
+  const miss = musts().filter(t => S.done[t.id] === undefined);
+  const dl = hm(L.start + L.len);
+  $('res').className = 'result ' + (win ? 'win' : 'lose');
+  $('res').innerHTML = `<span class="lvtag">Livello ${S.lv+1} · ${esc(L.name)}</span>` + (win
+    ? `<h1 style="margin-top:12px">Servizio perfetto!</h1><p>${esc(L.dish)} in tavola alle ${esc(hm(L.start + S.done[L.final]))}, entro le ${esc(dl)}. La sala applaude: hai vinto.</p>`
+    : `<h1 style="margin-top:12px">Servizio saltato.</h1><p>Alle ${esc(dl)} mancavano ancora: ${miss.map(t=>esc(t.n)).join(', ')}. La sala aspetta: hai perso.</p>`);
+  // timeline
+  const span = Math.max(L.len, S.min);
+  let h = `<div class="tl"><div class="scale"><span>${hm(L.start)}</span><span>${hm(L.start+Math.round(span/2))}</span><span>${hm(L.start+span)}</span></div>`;
+  for (const k of K){
+    const segs = []; const arr = S.hist[k];
+    for (let i=0;i<arr.length;i++){ const v = arr[i]||null; const last = segs[segs.length-1];
+      if (last && last.v === v) last.n++; else segs.push({v, n:1}); }
+    h += `<div class="tlr"><span class="n">${esc(PEOPLE[k].n)}</span><div class="bar">` + segs.map(s => { const t = s.v && task(s.v);
+      const w = s.n/span*100;
+      return t ? `<div class="seg chip ${t.p}" style="width:${w}%" title="${esc(t.n)}">${s.n>=20?esc(t.n):''}</div>` : `<div class="seg idle" style="width:${w}%" title="Fermo"></div>`;
+    }).join('') + `<span class="dl" style="left:calc(${L.len/span*100}% - 2px)"></span></div></div>`;
+  }
+  $('tl').innerHTML = h + '</div>';
+  // lezioni
+  const ok = (c,a,b) => `<span class="${c?'good':'bad'}">${esc(c?a:b)}</span> `;
+  const di = idleDev();
+  const wasted = S.tasks.filter(t => t.p !== 'MUST' && S.worked[t.id]);
+  const wastedMin = wasted.reduce((a,t) => a + (S.prog[t.id]||0), 0);
+  const cards = [];
+  cards.push(['Il percorso critico', ok(di===0, 'Sara non è mai rimasta ferma.', `Sara è rimasta ferma ${di} minuti.`),
+    'Dai fornelli di Sara passa la catena di preparazioni più lunga: ogni suo minuto perso fa slittare tutto il servizio, mentre Luca e Marco hanno margine. Eseguire bene vuol dire trovare il collo di bottiglia e tenerlo sempre al lavoro, mettendo in coda le cose nell\'ordine giusto.']);
+  if (S.lv === 0) cards.push(['Sbloccare gli altri', ok(S.done.P1 === 15, 'Marco ha letto le comande per prima cosa.', 'Le comande sono state lette tardi' + (S.done.P1?' (alle '+hm(L.start+S.done.P1)+')':'') + '.'),
+    'Sara non può partire col risotto finché Marco non ha letto le comande. Le cose piccole che sbloccano il lavoro degli altri vanno fatte per prime.']);
+  if (S.lv === 1){
+    const a = S.arrived.RIS, kept = a!==undefined && S.hist.dev[a] === 'D9' && S.hist.dev[a+10] === 'D9';
+    cards.push(['Cambiare piano', ok(!kept, 'Quando è tornato il risotto, Sara ha messo in pausa il resto.', 'Quando è tornato il risotto, Sara ha continuato con la scultura di zucchero.'),
+      'Riempire il margine con la scultura era un\'idea ragionevole. Continuarla quando arriva un piatto da rifare no: il lavoro già fatto non è un motivo per andare avanti (è la trappola dei costi sommersi). Mettere in pausa e riordinare la coda è una competenza, non una sconfitta.']);
+  }
+  if (S.lv === 2){
+    const lost = S.ceoLog.find(x => !x.ok);
+    cards.push(['Lo scope creep', ok(S.ceo==='no', 'Hai tenuto la linea per tutti e 4 i messaggi del critico.', lost ? `Hai ceduto alla tattica: ${lost.tac.toLowerCase()}.` : 'Non hai chiuso la conversazione col critico.'),
+      'Il critico ha usato 4 tattiche: lusinga, minimizzazione, urgenza con riprova sociale, autorità. Con la tartare in più, il lavoro di Sara superava il tempo disponibile: era impossibile chiudere. Dire «sì, la prossima volta» non è scortesia: è proteggere la promessa fatta a tutta la sala, offrendo un\'alternativa concreta.']);
+  }
+  cards.push(['Cosa serviva davvero', ok(!wasted.length, 'Non hai speso tempo in comande inutili.', `Hai speso ${wastedMin} minuti in comande che non andavano in tavola: ${wasted.map(t=>t.n).join(', ')}.`),
+    'Le priorità non erano scritte: andavano capite risalendo dal piatto da servire. Ecco le etichette che non vedevi:<reveal>']);
+  const reveal = `<div class="reveal">${S.tasks.map(t=>`<span><span class="chip ${t.p}">${t.p}</span>${esc(t.n)}</span>`).join('')}</div>`;
+  const sol = ['Marco: comande → menù → uscita. Sara: brodo → risotto → mantecatura, senza pause. Luca: impasto → cialde. Zucchero filato, fiori e foto restano fuori.',
+    'Marco: comande per prime (sbloccano Luca) → mise en place → uscita. Luca: verdure → marinatura. Sara: fondo bruno; nel margine può iniziare la scultura, ma quando torna il risotto la mette in pausa e lo rifà subito; poi filetto → salsa.',
+    'Marco: comande → menù degustazione → uscita. Sara: brodo → risotto e secondi → assaggio, con il secondo da rifare messo in coda appena arriva. Luca: impasto → dolce → variante senza uova. Al critico: quattro no gentili, ognuno con un\'alternativa.'][S.lv];
+  $('lessons').innerHTML = cards.map(([h,a,b])=>`<div><h3>${esc(h)}</h3><p>${a}${esc(b).replace('&lt;reveal&gt;','')}</p>${b.includes('<reveal>')?reveal:''}</div>`).join('') +
+    `<div class="key"><h3>La chiave del livello: ${esc(L.key.toLowerCase())}</h3><p>${esc(sol)}</p></div>`;
+  const nextBtn = win && S.lv < 2 ? `<button class="primary" data-lv="${S.lv+1}">Livello ${S.lv+2} →</button>` : '';
+  const doneAll = win && S.lv === 2 ? `<p class="note" style="flex-basis:100%">Hai completato i 3 livelli: percorso critico, cambio di piano, no allo scope creep. Le tre chiavi di Execution Excellence.</p>` : '';
+  $('endcta').innerHTML = nextBtn + `<button class="${win?'ghost':'primary'}" data-lv="${S.lv}">${win?'Rigioca il livello':'Riprova'}</button><button class="ghost" id="home">Tutti i livelli</button>` + doneAll;
+  window.scrollTo(0,0);
+}
+
+document.addEventListener('click', e => {
+  const lv = e.target.closest('[data-lv]'); if (lv) return begin(+lv.dataset.lv);
+  if (e.target.closest('#home')) { $('end').classList.add('hide'); $('intro').classList.remove('hide'); renderLevels(); return; }
+  const c = e.target.closest('[data-ceo]'); if (c) return ceoAnswer(+c.dataset.ceo);
+  if (!S || S.over) return;
+  if (e.target.closest('#go')) { S.started = true; S.running = true; render(); return; }
+  const add = e.target.closest('[data-add]');
+  if (add){ const t = task(add.dataset.add); S.q[t.w].push(t.id); render(); return; }
+  const up = e.target.closest('[data-up]');
+  if (up){ const [k,i] = up.dataset.up.split(':'); const q = S.q[k]; [q[i-1],q[i]] = [q[i],q[i-1]]; render(); return; }
+  const rm = e.target.closest('[data-rm]');
+  if (rm){ const [k,i] = rm.dataset.rm.split(':'); S.q[k].splice(+i,1); render(); return; }
+  const st = e.target.closest('[data-stop]');
+  if (st){ const k = st.dataset.stop; S.cur[k] = null; render(); }
+});
+function begin(i){
+  if (S) S.over = true;
+  reset(i);
+  $('intro').classList.add('hide'); $('end').classList.add('hide'); $('game').classList.remove('hide');
+  $('chat').classList.remove('on','pulse'); $('modal').classList.remove('on');
+  render();
+  clearInterval(iv);
+  iv = setInterval(step, 1000);
+  window.__step = step;
+  window.scrollTo(0,0);
+}
+renderLevels();
+}
+</script>
+</body>
+</html>
