@@ -3,7 +3,7 @@
 Gioco formativo per allenare **Execution Excellence**: *portare a termine il lavoro rispettando tempi e priorità*.
 Progettato per la challenge del Talent Day di altermAInd.
 
-▶ **Gioca qui:** _(inserire il link pubblico)_
+▶ **Gioca qui:** https://giuliabeldi.github.io/servizio-alle-13/
 
 ---
 
